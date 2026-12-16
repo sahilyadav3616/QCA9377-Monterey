@@ -1,0 +1,84 @@
+Qualcomm QCA9377 Bluetooth  •  0CF3:E500 revision 0001
+Intel macOS Monterey 12.x   /   OpenCore   /   Experimental test kit
+
+Start without changing EFI
+
+1. Boot Monterey normally. Open System Preferences > Bluetooth. If
+   pairing, audio, and a cold boot already work, leave the EFI alone.
+2. Run Check-Bluetooth.command from this extracted folder on macOS.
+   You can also type sh and a space in Terminal, drag the .command file
+   onto the window and press Return. No sudo or installation needed.
+3. Save the few lines under USB controller and Loaded kexts. They are
+   enough for the next check. No need to send a full system report.
+   USB REV_0001 is a device descriptor. It cannot select firmware.
+
+Reading the result
+
+  Absent        Check the physical Bluetooth USB port in your USB map.
+                A PCI Wi-Fi driver cannot make that USB device appear.
+  Found         USB enumeration works. This does not prove pairing.
+  No reply      The OS may own the device or deny user-space requests.
+                Do not force detach or open it exclusively. Report the
+                error and whether Bluetooth appears in Preferences.
+  ROM / status  Values come from two read-only vendor queries. The bits
+                show the controller's reported update state. A zero bit
+                alone does not establish a need for a particular file.
+
+Optional test only if Bluetooth is missing or fails to pair
+
+  This kit includes Acidanthera's unmodified BlueToolFixup 2.7.2. It
+  provides general macOS Bluetooth compatibility. It has no Qualcomm
+  firmware payload. No QCA9377 Bluetooth firmware loader is included.
+  If BlueToolFixup already loads, skip the installation steps.
+
+  Use a boot-tested USB copy of your working OpenCore EFI. Leave the
+  internal EFI unchanged. A kext can cause boot problems. Confirm that
+  your existing Lilu.kext is 1.5.4 or newer and enabled. Lilu is not
+  bundled. Avoid duplicate kexts. Do not combine BrcmBluetoothInjector
+  with BlueToolFixup on Monterey.
+
+  Copy OpenCore/BlueToolFixup.kext to the USB's EFI/OC/Kexts/.
+  In the USB config.plist, insert the dictionary from Kernel-Add-entry.plist
+  into Kernel > Add after Lilu. This fragment is only one entry. Never
+  replace config.plist with it. Validate with ocvalidate for your version.
+  The entry is limited to x86_64 and Darwin 21.0.0 through 21.99.99.
+
+  Boot from the USB. Run the diagnostic again. In System Preferences >
+  Bluetooth, try discovery, pairing, stereo playback, and reconnect after
+  a complete shutdown. Compare with a restart from Windows if behavior
+  differs. Test Wi-Fi while Bluetooth audio is playing. A working headset
+  microphone or sleep/wake behavior is not guaranteed.
+
+  Roll back by removing the USB and selecting the original internal EFI.
+  Keep macOS security settings unchanged. This kit does not edit your
+  configuration, install an app or run a background service.
+
+Verification and limits
+
+  The Intel reader was cross-compiled with Clang 19 and the macOS 12.3
+  SDK targeting 12.0. It is ad-hoc signed and not notarized. It never
+  opens the controller exclusively or sends firmware. If macOS blocks
+  the reader, you can build it with the included source and Apple tools.
+  The parser and device guards passed host tests with synthetic inputs.
+  USB communication, loading the kext, pairing and audio are untested on
+  your laptop. The tool prints no Bluetooth address or paired-device list.
+
+  Optional local build from this folder with Xcode Command Line Tools
+    xcrun clang -arch x86_64 -mmacosx-version-min=12.0 -std=c11 -O2 -Wno-deprecated-declarations Source/ReadQCA.c -framework IOKit -framework CoreFoundation -o ReadQCA
+    codesign --sign - --force ReadQCA
+
+  Verify the original archive contents before a rebuild
+    shasum -a 256 -c SHA256SUMS.txt
+
+  BlueToolFixup release ZIP SHA-256
+  e1c1c55347526d031a8ae2fdd1f52efa3019161e497fb38e1cfa809752f8af21
+  Source/BrcmPatchRAM-2.7.2-source.zip is upstream source, not an installer.
+  The included kext is GPL-licensed. See Source/BlueToolFixup-LICENSE.txt.
+
+References
+  https://github.com/acidanthera/BrcmPatchRAM/releases/tag/2.7.2
+  https://github.com/acidanthera/BrcmPatchRAM/tree/2.7.2
+  https://github.com/acidanthera/Lilu/releases
+  https://github.com/torvalds/linux/blob/v6.12/drivers/bluetooth/btusb.c
+  https://github.com/torvalds/linux/commit/0324d19cb99804d99e42c990b8b1e191575a091b
+  https://lore-kernel.gnuweeb.org/linux-bluetooth/20261127193124.2627445-1-yaroslav.voytovych%40gmail.com/T/

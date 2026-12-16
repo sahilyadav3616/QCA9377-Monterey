@@ -1,0 +1,101 @@
+QCA9377 Wi-Fi for macOS Monterey 12.x
+Experimental Intel build  •  16 December 2026  •  OpenCore
+
+Start with a spare bootable USB copy of your working EFI. Leave the internal
+EFI untouched. This unsigned kernel extension can cause a panic or a boot
+hang. The code was cross-compiled and tested with simulations. A real
+Monterey boot, network connection, and sleep/wake still need testing.
+
+1   Check your card
+
+    This build targets PCIe 168c:0042, QCA9377 hw1.1. In Windows, open
+    Device Manager > Network adapters > Qualcomm Atheros > Properties >
+    Details > Hardware Ids. Look for PCI\VEN_168C&DEV_0042. Compare SUBSYS
+    with Verification/Board-IDs.txt. The Windows REV value alone cannot
+    confirm the internal chip version. The driver checks the chip at boot.
+
+    On macOS, run "sh Check-WiFi.command" in Terminal from this folder.
+    The check is read-only, works without sudo, and reports the loaded
+    driver and board properties when available. No driver before your
+    first test is expected. A missing exact board ID means the chip-specific
+    fallback may be used. Never spoof another laptop's subsystem IDs.
+
+2   Prepare only the test USB
+
+    First verify that the unmodified USB copy can boot Monterey. Keep a
+    known-good boot option. Save work and back up important data.
+
+    Copy the whole Ath10kMac.kext folder from this directory to the USB's
+    EFI/OC/Kexts/. In the USB EFI/OC/config.plist, under Kernel > Add,
+    add the ONE dictionary in OpenCore/Kernel-Add-entry.plist. It is only
+    a fragment. Never use it as a replacement config.plist. If your editor
+    created an entry automatically, edit it instead of adding a duplicate.
+
+    Arch             x86_64
+    BundlePath       Ath10kMac.kext
+    Enabled          true (Boolean)
+    ExecutablePath   Contents/MacOS/Ath10kMac
+    PlistPath        Contents/Info.plist
+    MinKernel        21.0.0
+    MaxKernel        21.99.99
+
+    Disable any other Ath10kMac entry or driver claiming this same PCI
+    device on the USB. Keep unrelated Ethernet and Bluetooth drivers.
+    Validate with ocvalidate from your OpenCore version. Do not copy
+    the app to EFI or place the kext in macOS system folders. This
+    package requires no change to SIP, Gatekeeper or Secure Boot settings.
+
+3   Connect
+
+    Select the USB in your one-time boot menu. Once at the desktop, repeat
+    the check. The profile should read Monterey-QCA9377-1SS-20261216.
+
+    Open QCA9377 Wi-Fi.app on macOS. This app is ad-hoc signed, without
+    Apple notarization. Review the source and verify the download before
+    trusting it. If macOS blocks it, see Apple's guidance below. Do not
+    disable security controls. You can also build locally from source.
+
+    The driver appears as Ethernet. In System Preferences > Network,
+    make sure the new Ethernet interface shown in the app is active.
+    If needed, add it with +, select Using DHCP for IPv4, and click Apply.
+    The regular macOS Wi-Fi menu does not control this card.
+
+    Wait for the initial scan, choose your own WPA2-Personal AES network,
+    enter the password and click Connect. For the first test use a visible
+    2.4 GHz network with a strong signal. Check browsing through that
+    interface before trying 5 GHz, reconnecting, or sleep/wake.
+
+    Keep the app running for key updates. Minimize with Command-M. Closing
+    the window quits the app. No passwords are saved. There is no login
+    agent. No second connection app is needed. This test build is Wi-Fi
+    only and does not add Bluetooth, AirDrop or native Apple Wi-Fi support.
+    WPA3-only, enterprise authentication and open networks are unsupported.
+
+4   If something fails
+
+    Hang or panic   Power off if needed. Remove the USB and boot your
+                    original internal EFI. Leave the test kext disabled.
+    Driver missing Check the PCI ID, USB boot selection, Kernel > Add
+                    paths, architecture, and Darwin range.
+    No scan        Run Check-WiFi.command again. Check board selection,
+                    firmware status and WMI status. Use Diagnostics in
+                    the app. Review before sharing. Omit passwords, SSIDs,
+                    MAC or IP addresses, serial numbers and full EFI files.
+    Link, no IP    Check the correct Ethernet service and DHCP. A link
+                    alone does not establish internet access.
+    Rollback       Boot the unchanged internal EFI. Remove the test entry
+                    and bundle from the USB if desired. Quit and delete
+                    the app. No system driver installation is involved.
+
+Files and references
+
+    Source.zip includes source, build scripts, tests and license notices.
+    Verification contains build notes, board IDs and selected test logs.
+    From this directory on macOS, check files with
+        shasum -a 256 -c SHA256SUMS.txt
+    These hashes detect changes. They do not verify publisher identity.
+
+    https://github.com/jonasw8/Ath10kMac/tree/3d1afc98e60e8605a5d074bfafc8cf61aaeaf41c
+    https://github.com/jonasw8/Ath10k-Connectivity/tree/761427d40f9a660c6b6c81602f159e906431fdb9
+    https://dortania.github.io/OpenCore-Install-Guide/config-laptop.plist/kaby-lake.html#kernel
+    https://support.apple.com/en-us/102445

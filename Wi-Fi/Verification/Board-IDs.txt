@@ -1,0 +1,42 @@
+QCA9377 hw1.1    PCI 168c:0042    Target 0x05020001
+
+Subsystem vendor:device    Windows SUBSYS value
+1028:1810                  SUBSYS_18101028
+105b:e09a                  SUBSYS_E09A105B
+105b:e0a1                  SUBSYS_E0A1105B
+11ad:0507                  SUBSYS_050711AD
+11ad:0806                  SUBSYS_080611AD
+11ad:08a6                  SUBSYS_08A611AD
+11ad:1806                  SUBSYS_180611AD
+144d:412b                  SUBSYS_412B144D
+144d:412c                  SUBSYS_412C144D
+144d:412d                  SUBSYS_412D144D
+144d:412e                  SUBSYS_412E144D
+144d:4133                  SUBSYS_4133144D
+144f:7142                  SUBSYS_7142144F
+144f:7145                  SUBSYS_7145144F
+168c:334f                  SUBSYS_334F168C
+168c:3365                  SUBSYS_3365168C
+168c:3368                  SUBSYS_3368168C
+168c:3369                  SUBSYS_3369168C
+169c:3365                  SUBSYS_3365169C
+17aa:0901                  SUBSYS_090117AA
+17aa:4035                  SUBSYS_403517AA
+17aa:4135                  SUBSYS_413517AA
+17aa:4235                  SUBSYS_423517AA
+17aa:4335                  SUBSYS_433517AA
+1a3b:2231                  SUBSYS_22311A3B
+1a3b:223a                  SUBSYS_223A1A3B
+1a3b:223b                  SUBSYS_223B1A3B
+1a3b:223c                  SUBSYS_223C1A3B
+1a3b:2251                  SUBSYS_22511A3B
+1a3b:2510                  SUBSYS_25101A3B
+1a3b:2a51                  SUBSYS_2A511A3B
+1a3b:2b31                  SUBSYS_2B311A3B
+1a3b:2b51                  SUBSYS_2B511A3B
+1a3b:2c31                  SUBSYS_2C311A3B
+1a3b:2c51                  SUBSYS_2C511A3B
+1a3b:2d31                  SUBSYS_2D311A3B
+1a3b:2f31                  SUBSYS_2F311A3B
+
+These are catalog entries, not hardware test results. The driver also includes a generic chip-specific fallback.

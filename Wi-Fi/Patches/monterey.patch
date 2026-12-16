@@ -1,0 +1,165 @@
+--- a/Ath10kMac.kext/Contents/Info.plist
++++ b/Ath10kMac.kext/Contents/Info.plist
+@@ -39,27 +39,6 @@
+ 	</dict>
+ 	<key>IOKitPersonalities</key>
+ 	<dict>
+-		<key>QCA6174</key>
+-		<dict>
+-			<key>CFBundleIdentifier</key>
+-			<string>br.com.jonasw8.driver.ath10kmac</string>
+-			<key>IOClass</key>
+-			<string>Ath10kPCIDevice</string>
+-			<key>IOPCIPrimaryMatch</key>
+-			<string>0x003E168C</string>
+-			<key>IOProbeScore</key>
+-			<integer>5000</integer>
+-			<key>IOProviderClass</key>
+-			<string>IOPCIDevice</string>
+-			<key>Ath10kFamily</key>
+-			<string>QCA6174</string>
+-			<key>Ath10kOpenConnect</key>
+-			<false/>
+-			<key>Ath10kStationDFS</key>
+-			<true/>
+-			<key>Ath10kBeaconTimeoutMs</key>
+-			<integer>30000</integer>
+-		</dict>
+ 		<key>QCA9377</key>
+ 		<dict>
+ 			<key>CFBundleIdentifier</key>
+@@ -80,6 +59,8 @@
+ 			<true/>
+ 			<key>Ath10kBeaconTimeoutMs</key>
+ 			<integer>30000</integer>
++			<key>Ath10kBuildProfile</key>
++			<string>Monterey-QCA9377-1SS-20261216</string>
+ 		</dict>
+ 	</dict>
+ </dict>
+--- a/Makefile
++++ b/Makefile
+@@ -1,3 +1,4 @@
++# Monterey QCA9377 1SS configuration, modified 2026-12-16
+ PROJ_ROOT := $(shell pwd)
+ BUILD_DIR := $(PROJ_ROOT)/build
+ OUT_DIR   := $(BUILD_DIR)/out
+@@ -8,14 +9,14 @@
+ PYTHON ?= python3
+ MKSDK := $(PROJ_ROOT)/MacKernelSDK
+ ARCH  := -arch x86_64
+-MINOS := -mmacosx-version-min=11.0
++MINOS := -mmacosx-version-min=12.0
+ CC    := xcrun clang
+ CXX   := xcrun clang++
+ LD    := xcrun clang++
+ 
+ HT_VHT ?= 1
+ MAX_WIDTH ?= 80
+-MAX_NSS ?= 2
++MAX_NSS ?= 1
+ TX_SLOTS ?= 64
+ AMPDU_LIMIT ?= 64
+ AMSDU_LIMIT ?= 3
+@@ -26,13 +27,12 @@
+ RX_RESERVE ?= 1
+ KFLAGS = -fstack-usage -Wframe-larger-than=4096 -Werror=frame-larger-than $(OPT) -DATH10K_PAYLOAD_CACHE=$(PAYLOAD_CACHE) -DATH10K_RUNTIME_IRQ=$(RUNTIME_IRQ) -DATH10K_RX_BATCH=$(RX_BATCH) -DATH10K_RX_RESERVE=$(RX_RESERVE) -DATH10K_MAX_WIDTH=$(MAX_WIDTH) -DATH10K_MAX_NSS=$(MAX_NSS) -DATH10K_AMPDU_LIMIT=$(AMPDU_LIMIT) -DATH10K_AMSDU_LIMIT=$(AMSDU_LIMIT) -DATH10K_HT_VHT=$(HT_VHT) -DATH10K_DATA_TX_SLOTS=$(TX_SLOTS) -fno-stack-check -fno-stack-protector -mkernel $(ARCH) $(MINOS) \
+           -isysroot $(SDK) \
+-          -I$(MKSDK)/Headers \
+-          -I$(SDK)/System/Library/Frameworks/Kernel.framework/Headers
++          -I$(SDK)/System/Library/Frameworks/Kernel.framework/Headers -I$(MKSDK)/Headers
+ 
+ CXXFLAGS = $(KFLAGS) -fapple-kext -fno-exceptions -fno-rtti -std=c++17 \
+             -DKERNEL -Wno-deprecated-declarations -Wno-nullability-completeness
+ 
+-LDFLAGS = $(ARCH) -static -nostdlib -Xlinker -kext \
++LDFLAGS = $(ARCH) $(MINOS) -static -nostdlib -Xlinker -kext \
+            $(MKSDK)/Library/x86_64/libkmod.a \
+            $(MKSDK)/Library/universal/libkmodc++.a \
+            -F$(SDK)/System/Library/Frameworks
+--- a/scripts/configure-open-network.py
++++ b/scripts/configure-open-network.py
+@@ -25,7 +25,8 @@
+     if obj.get('CFBundleIdentifier') != 'br.com.jonasw8.driver.ath10kmac':
+         raise ValueError('Info.plist não pertence ao Ath10kMac')
+     personalities = obj['IOKitPersonalities']
+-    for name in ('QCA6174', 'QCA9377'):
++    # Monterey build, 2026-12-16. The only registered personality is QCA9377.
++    for name in ('QCA9377',):
+         p = personalities[name]
+         p['Ath10kOpenConnect'] = not disable
+         for key in ('Ath10kConnectSSID', 'Ath10kConnectBSSID', 'Ath10kConnectPowerHalfDbm'):
+--- a/scripts/configure-regulatory.py
++++ b/scripts/configure-regulatory.py
+@@ -22,7 +22,8 @@
+     obj = plistlib.loads(path.read_bytes())
+     if obj.get('CFBundleIdentifier') != 'br.com.jonasw8.driver.ath10kmac':
+         raise ValueError('Info.plist não pertence ao Ath10kMac.')
+-    for name in ('QCA6174', 'QCA9377'):
++    # Monterey build, 2026-12-16. The only registered personality is QCA9377.
++    for name in ('QCA9377',):
+         p = obj['IOKitPersonalities'][name]
+         p['Ath10kCountryCode'] = country
+         p['Ath10kIndoor'] = indoor
+--- a/src/kext/Ath10kPCIDevice.cpp
++++ b/src/kext/Ath10kPCIDevice.cpp
+@@ -55,7 +55,8 @@
+ 
+     IOLog("Ath10kMac: probe vendor=%04x device=%04x\n", vendor, device);
+ 
+-    if (!Ath10k::isSupportedDevice(vendor, device))
++    // Monterey build, 2026-12-16. Restrict even manually injected personalities.
++    if (device != Ath10k::kQCA9377Device || !Ath10k::isSupportedDevice(vendor, device))
+         return nullptr;
+ 
+     if (score)
+@@ -79,7 +80,7 @@
+     if(auto *timeout=OSDynamicCast(OSNumber,getProperty("Ath10kBeaconTimeoutMs"))){
+         const UInt32 value=timeout->unsigned32BitValue();_connection.beaconTimeoutMs=value>=10000 && value<=120000?value:30000;
+     }
+-    IOLog("Ath10kMac: start v0.0.98 (STA HT/VHT, secure RX and Ethernet traffic)\n");
++    IOLog("Ath10kMac: start v0.0.98 (Monterey QCA9377, STA HT/VHT, secure RX and Ethernet traffic)\n");
+ 
+     if (!super::start(provider)) {
+         IOLog("Ath10kMac: super::start failed\n");
+@@ -358,7 +359,7 @@
+     _interruptLine = _pci->configRead8(kPCIConfigInterruptLine);
+     _interruptPin = _pci->configRead8(kPCIConfigInterruptPin);
+ 
+-    return Ath10k::isSupportedDevice(_vendorId, _deviceId);
++    return _deviceId == Ath10k::kQCA9377Device && Ath10k::isSupportedDevice(_vendorId, _deviceId);
+ }
+ 
+ bool Ath10kPCIDevice::mapBAR0()
+--- a/tests/test_reconnect_090.cpp
++++ b/tests/test_reconnect_090.cpp
+@@ -165,7 +165,9 @@
+         for(unsigned t=1900;t<2500;t+=10)d.tick(t);
+         assert(s.securityPhase==5 && s.portAuthorized);
+     }
+-    assert(d.networkUp && d._connection.htEnabled && d._connection.nss==2);
++    // 2026-12-16: this fixture offers two streams. Test both build ceilings.
++    assert(d.networkUp && d._connection.htEnabled);
++    assert(d._connection.nss == ATH10K_MAX_NSS);
+     assert(peerAssocs==1 && !latePeerAssocs && d._connection.maintenance.valid);
+     const unsigned count=d.commands;for(unsigned t=2500;t<2700;t+=10)d.tick(t);
+     assert(d.commands==count);d.releaseWMIRuntime();
+--- a/tests/test_regulatory_config.py
++++ b/tests/test_regulatory_config.py
+@@ -11,13 +11,14 @@
+ 
+ 
+ class RegulatoryConfigTests(unittest.TestCase):
+-    def test_both_boards_and_atomic_invalid_input(self):
++    def test_qca9377_and_atomic_invalid_input(self):
+         with tempfile.TemporaryDirectory() as temp:
+             p = Path(temp) / 'Info.plist'
+             p.write_bytes((root / 'Ath10kMac.kext/Contents/Info.plist').read_bytes())
+             config.configure(p, 'BR', True, 7)
+             obj = plistlib.loads(p.read_bytes())
+-            for name in ('QCA6174', 'QCA9377'):
++            # Monterey build, 2026-12-16. The only registered personality is QCA9377.
++            for name in ('QCA9377',):
+                 board = obj['IOKitPersonalities'][name]
+                 self.assertEqual((board['Ath10kCountryCode'], board['Ath10kIndoor'], board['Ath10kTxPowerDbm']), ('BR', True, 7))
+                 self.assertFalse(board['Ath10kOpenConnect'])

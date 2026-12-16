@@ -1,0 +1,22 @@
+name: Check Monterey kit
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check binaries and source manifests
+        run: python3 tools/verify.py
+      - name: Test the Bluetooth reader with synthetic inputs
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror Bluetooth/Source/test.c -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check"
+      - name: Test the Wi-Fi app backend
+        run: sh Wi-Fi/Tests/run.sh
+      - name: Validate driver patch against the pinned source
+        run: bash Wi-Fi/prepare.sh

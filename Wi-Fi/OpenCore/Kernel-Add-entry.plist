@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Arch</key>
+	<string>x86_64</string>
+	<key>BundlePath</key>
+	<string>Ath10kMac.kext</string>
+	<key>Comment</key>
+	<string>QCA9377 Wi-Fi - Monterey 12 experimental</string>
+	<key>Enabled</key>
+	<true/>
+	<key>ExecutablePath</key>
+	<string>Contents/MacOS/Ath10kMac</string>
+	<key>MaxKernel</key>
+	<string>21.99.99</string>
+	<key>MinKernel</key>
+	<string>21.0.0</string>
+	<key>PlistPath</key>
+	<string>Contents/Info.plist</string>
+</dict>
+</plist>

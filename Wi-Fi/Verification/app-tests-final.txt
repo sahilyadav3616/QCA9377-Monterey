@@ -1,0 +1,5 @@
+security passed
+Polling policy passed: idle, secure link, all urgent combinations, sleep and shutdown.
+polling_policy passed
+Scan freshness: initial cache, rejected/incomplete, failed, cancelled, success, duplicate and generation wrap passed.
+scan_freshness passed

@@ -1,0 +1,9 @@
+Capability limits passed: HT=1 max-width=80 max-NSS=1; 2.4/5GHz, BSS20, 1SS hardware and AP/firmware ceilings.
+Passed capability_limits NSS=1
+0.0.90 reconnect passed: missing replies roll back; create/delete tracked separately from HTT IDs; credits, SYNC_DELETE, STOP/ECHO and late replies; first MLME reason retained; initial HT rates not reassociated.
+Passed reconnect_090 NSS=1
+Capability limits passed: HT=1 max-width=80 max-NSS=2; 2.4/5GHz, BSS20, 1SS hardware and AP/firmware ceilings.
+Passed capability_limits NSS=2
+0.0.90 reconnect passed: missing replies roll back; create/delete tracked separately from HTT IDs; credits, SYNC_DELETE, STOP/ECHO and late replies; first MLME reason retained; initial HT rates not reassociated.
+Passed reconnect_090 NSS=2
+LINK_OK

@@ -1,0 +1,51 @@
+Monterey QCA9377 Wi-Fi 0.1.0  /  2026-12-16
+Experimental derivative, GPLv3. See Ath10kMac/LICENSE, Driver/LICENSE,
+MacKernelSDK/LICENSE.txt under Ath10kMac and separate firmware and
+regulatory database licensing. Firmware is for Qualcomm Atheros chips only.
+
+Source revisions
+  https://github.com/jonasw8/Ath10kMac
+  3d1afc98e60e8605a5d074bfafc8cf61aaeaf41c  (v0.0.98)
+  https://github.com/jonasw8/Ath10k-Connectivity
+  761427d40f9a660c6b6c81602f159e906431fdb9  (2.0.0)
+
+The driver preserves the upstream bundle ID and control ABI. Changes to
+the Makefile select macOS 12.0, prioritize the selected SDK kernel headers
+and limit NSS to one. The PCI probe, identification and plist target only
+168c:0042. Two configuration helpers and a regulatory test follow the
+single personality. The reconnect test checks the configured stream limit
+in both one- and two-stream simulations. The source payload catalog is unchanged. Firmware is
+generated with the upstream script. The upstream README, hash lists and
+historical validation notes describe the original release only.
+
+The new Monterey.mm is an AppKit front end. Driver/ and en.lproj are
+the Objective-C++ backend, supporting headers and English strings from
+the connectivity project. Tests/ includes its relevant C++ tests with
+adapted include paths. The app uses the same in-process hardware control
+protocol and WPA2 supplicant. No SwiftUI, launchd or login helper is used.
+The old app folder under Ath10kMac belongs to upstream and is not built.
+
+Build on macOS
+  Extract to a path without spaces. Use Xcode with the 12.3 SDK, Python 3
+  and the provided MacKernelSDK. Run bash build-mac.sh. Output stays in
+  this directory and Ath10kMac/build/out. This alternate Apple-toolchain
+  build script was syntax-checked only. Confirm imports before any boot.
+
+Cloud build
+  Use bash build-cross.sh with SDK pointing to MacOSX12.3.sdk. Install
+  Clang, LLVM and lld 19.1.7, ld64 956.6 (conda-forge ld64_osx-64),
+  rcodesign 0.29.0, make and Python 3 on PATH. The script sets the target,
+  preserves kernel module destructor sections, checks imports and signs
+  only the user application ad hoc. No Apple SDK is bundled.
+
+Tests
+  sh Tests/run.sh
+  sh Tests/link.sh
+  cd Ath10kMac
+  python3 -m unittest discover -s tests -p 'test_*.py'
+  sh tests/run-board-tests.sh
+  sh tests/run-tests.sh   (longer upstream developer suite)
+
+C++ host tests require a compiler supporting ASan/UBSan and OpenSSL
+development headers on Linux. Hardware testing still requires a compatible
+Intel macOS system. The test scripts do not install anything.

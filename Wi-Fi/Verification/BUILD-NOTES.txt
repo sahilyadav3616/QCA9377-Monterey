@@ -1,0 +1,50 @@
+QCA9377 Monterey  •  experimental build  •  16 December 2026
+
+Driver
+  Ath10kMac 0.0.98 derivative. The upstream bundle identifier and version
+  are retained. Match and probe are limited to 168c:0042. One spatial
+  stream, up to 80 MHz when supported. The OpenCore entry limits loading
+  to Darwin 21.x. The kext itself has no deployment-version load command.
+  Firmware profile hw1.1, 37 exact board keys and 8 unique board payloads.
+  Upstream chip-specific API1 fallback retained. No guessed subsystem ID.
+  Source revision 3d1afc98e60e8605a5d074bfafc8cf61aaeaf41c.
+
+App
+  QCA9377 Wi-Fi 0.1.0. New AppKit interface and in-process connection
+  engine adapted from Ath10k Connectivity 2.0.0, revision
+  761427d40f9a660c6b6c81602f159e906431fdb9. Uses control ABI v1.
+  The driver and app protocol headers were compared byte for byte.
+
+Cloud checks on Linux
+  Clang/LLVM 19.1.7, ld64 956.6 for the kext, ld64.lld for the app.
+  macOS SDK 12.3, Intel x86_64, deployment target 12.0.
+  Two clean builds gave identical kext and application executables.
+  The compiler reported macro redefinitions and missing override markers
+  in Apple SDK headers. There were no kernel stack probes, weak undefined
+  imports or __cxa_atexit. Module constructor and destructor tables are
+  present. Largest single measured driver frame was 3464 bytes.
+  The 510 imports match the upstream x86_64 release. Of these, 376
+  matched Apple's XNU 8020.140.41 exports. The remaining 134 refer to
+  IOPCIFamily and IONetworkingFamily. Their live resolution is untested.
+  https://github.com/apple-oss-distributions/xnu/tree/xnu-8020.140.41/config
+
+  The app Mach-O minimum is 12.0. rcodesign produced an ad-hoc signature.
+  Its verify subcommand reported missing CMS on an initial ad-hoc build.
+  An independent check on the final bundle validated all 36 code pages,
+  identifier, requirements, Info.plist and resource digests. There is no
+  Developer ID, certificate chain or notarization. Apple's codesign utility
+  and Gatekeeper were unavailable here. The OpenCore kext is unsigned.
+
+  Selected tests are included. The board suite exercises a simulated ROM
+  and firmware upload. It cannot check the card's actual RF calibration.
+  The stock reconnect test assumed two streams. A one-stream run failed
+  that expectation. The revised test checks the selected limit with the
+  same access point fixture, retaining the original two-stream control.
+  The broad upstream development suite was not run to completion.
+
+Unverified
+  Boot, actual PCI and firmware initialization, network scanning on a
+  live card, the app window, WPA2 association, throughput, DHCP and
+  suspend/resume all require a real Intel Mac or Hackintosh. A successful
+  simulation or binary integrity check gives no guarantee of hardware
+  compatibility. Use the USB test and rollback instructions in START-HERE.
